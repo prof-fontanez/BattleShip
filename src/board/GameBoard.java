@@ -2,7 +2,9 @@ package board;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 /**
@@ -21,15 +23,18 @@ import java.util.stream.IntStream;
 public class GameBoard {
     private final Map<Coordinates, GamePiece> gamePieceMap = new HashMap<>();
     private static final Map<Integer, Coordinates> shots = new HashMap<>();
+    private final Set<Coordinates> calledCoordinates = new HashSet<>();
     private final char[][] matrix = new char[10][10];
 
     /**
      * As the method name implies, to be called to start a new game.
      * <p>
-     * Any remaining coordinates and ships in the map are removed and the game board cleared.
+     * Any remaining coordinates and ships in the map are removed, the called coordinates are forgotten, and the game
+     * board cleared.
      */
     public void newGame() {
         gamePieceMap.clear();
+        calledCoordinates.clear();
         clearGrid();
     }
 
@@ -73,32 +78,27 @@ public class GameBoard {
     /**
      * See if a move is either a hit or a miss.
      * <p>
-     * For a hit, it also checks to see if the ship that was hit is sunk, and whether the game is over.
+     * For a hit, it also checks to see if the ship that was hit is sunk. Calling the same coordinates again leaves the
+     * board as it was. It is up to the caller to decide what a repeated call means for the player's turn.
      *
      * @param coordinates The coordinates given by the player for that turn
+     * @return What happened at those coordinates
      */
-    public void move(Coordinates coordinates) {
-        int col = coordinates.col();
-        int row = coordinates.row();
-
-        String letterCoord = LetterCoord.getLetterValue(row).toString();
-
-        String coordStr = "coordinates " + letterCoord + (col+1);
-
-        if (!gamePieceMap.containsKey(coordinates)) {
-            System.out.println(coordStr + " is a miss.");
-            matrix[row][col] = 'o';
-            return;
+    public ShotResult move(Coordinates coordinates) {
+        if (calledCoordinates.contains(coordinates)) {
+            return new ShotResult.AlreadyCalled();
         }
 
-        System.out.println(coordStr + " is a hit!");
-        GamePiece ship = gamePieceMap.remove(coordinates);
-        matrix[row][col] = '*';
+        GamePiece ship = gamePieceMap.get(coordinates);
+        matrix[coordinates.row()][coordinates.col()] = ship == null ? 'o' : '*';
+        calledCoordinates.add(coordinates);
 
-        if (!gamePieceMap.containsValue(ship)) {
-            System.out.println("You sank their " + ship.type().getPieceName());
+        if (ship == null) {
+            return new ShotResult.Miss();
         }
-        printGrid();
+
+        gamePieceMap.remove(coordinates);
+        return gamePieceMap.containsValue(ship) ? new ShotResult.Hit() : new ShotResult.Sunk(ship.type());
     }
 
     public boolean evaluateBoard() {
@@ -170,6 +170,7 @@ public class GameBoard {
         grid.printGrid();
 
         // Start the simulated game
+        ConsoleView view = new ConsoleView();
         grid.generateShots();
 
         do {
@@ -177,7 +178,11 @@ public class GameBoard {
             if(shot == null) {
                 continue;
             }
-            grid.move(shot);
+            ShotResult result = grid.move(shot);
+            System.out.println(view.describe(shot, result));
+            if (result instanceof ShotResult.Hit || result instanceof ShotResult.Sunk) {
+                grid.printGrid();
+            }
             try {
                 Thread.sleep(50);
             } catch (InterruptedException e) {
