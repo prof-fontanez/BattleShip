@@ -45,7 +45,7 @@ public class GameBoard {
      * coordinates for a ship of size 4 will be (1, 0), (2, 0), and (3, 0).
      *
      * @param ship The game piece
-     * @param coordinates The coordinates of the HEAD of the piece.
+     * @param coordinates The coordinates of the piece's HEAD.
      */
     public void placeShipOnBoard(GamePiece ship, Coordinates coordinates, Orientation orientation) {
         verifyPiecePlacement(coordinates, ship);
@@ -120,7 +120,7 @@ public class GameBoard {
 
     /**
      * Prints out the grid to the console (only needed for troubleshooting).
-     * Do not use for real gameplay.
+     * Do not use it for real gameplay.
      */
     public void printGrid () {
         for (int i=0; i < 10; i++) {
@@ -140,8 +140,8 @@ public class GameBoard {
 
     private void verifyPiecePlacement(Coordinates coordinates, GamePiece ship) {
         if (gamePieceMap.containsKey(coordinates)) {
-            System.out.println(coordinates + " of ship ID " + ship.id() + " already taken by another ship. Try another set of coordinates");
-            System.exit(-1);
+            String message = coordinates + " of ship ID " + ship.id() + " already taken by another ship. Try another set of coordinates";
+            throw new IllegalArgumentException(message);
         }
 
     }
