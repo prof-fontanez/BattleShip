@@ -8,14 +8,14 @@ import java.util.stream.IntStream;
 /**
  * A simple prototype as to what a Battle GamePiece game will look like using a {@link java.util.Map} to store the coordinates
  * for the game pieces (ships).
- * <p/>
+ * <p>
  * This code doesn't do detail error checking, and it only has structures in place for one set of pieces. A real game will
  * require two game boards, where players will call shots on the opponent's board. This means that there needs to be a
  * game controller class to restrict access to an opponent being able to see his opponent's board. The game manager will
  * receive both players' inputs (coordinates) to set the pieces on the board, and the coordinates when a move is made.
  * Then, the game manager will announce to the player making a move whether the shot missed or hit a ship, whether a ship
  * has sunk, and whether the game ended.
- * <p/>
+ * <p>
  * Additionally, this prototype lacks controls to keep starting new games, or to terminate a game session.
  */
 public class GameBoard {
@@ -25,7 +25,7 @@ public class GameBoard {
 
     /**
      * As the method name implies, to be called to start a new game.
-     * <p/>
+     * <p>
      * Any remaining coordinates and ships in the map are removed and the game board cleared.
      */
     public void newGame() {
@@ -36,7 +36,7 @@ public class GameBoard {
     /**
      * Places a ship on the board. Calculates all the coordinates based on the ship's size and orientation on the
      * board. The row (for horizontal orientation) or column (for vertical) value will be incremented by one N times,
-     * where N is the size of the ship. For example, for coordinates (0, 0) and VERTICAL orientation, the rest of the
+     * where N is the size of the ship. For example, for coordinate (0, 0) and VERTICAL orientation, the rest of the
      * coordinates for a ship of size 4 will be (1, 0), (2, 0), and (3, 0).
      *
      * @param ship The game piece
@@ -72,7 +72,7 @@ public class GameBoard {
 
     /**
      * See if a move is either a hit or a miss.
-     * <p/>
+     * <p>
      * For a hit, it also checks to see if the ship that was hit is sunk, and whether the game is over.
      *
      * @param coordinates The coordinates given by the player for that turn
@@ -96,7 +96,7 @@ public class GameBoard {
         matrix[row][col] = '*';
 
         if (!gamePieceMap.containsValue(ship)) {
-            System.out.println("You sunk a battleship!");
+            System.out.println("You sank their " + ship.type().getPieceName());
         }
         printGrid();
     }

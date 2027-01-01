@@ -27,12 +27,4 @@ public class Utilities {
         int col = generateRandomNumber(0, 9);
         return new Coordinates(row, col);
     }
-
-    public static void main(String[] args) {
-        Set<Integer> numbers = new TreeSet<>();
-        while(numbers.size() < 10) {
-            numbers.add(generateRandomNumber(0, 9));
-        }
-        System.out.println(numbers);
-    }
 }
